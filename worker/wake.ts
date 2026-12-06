@@ -37,7 +37,8 @@ export const MIN_WAKE_RETRIES = 24;
 export const effectiveRetryCount = (configured: number) => Math.max(configured, MIN_WAKE_RETRIES);
 
 // When Render's edge refuses the cron's ping, the cron leaves the backend alone for this long
-// rather than adding a ping every 10 minutes to the traffic being refused.
+// rather than adding a ping every 10 minutes to the traffic being refused. Outside match windows
+// only: see cronHoldsOff.
 export const EDGE_BLOCK_KEY = "edge-blocked-until";
 export const EDGE_BACKOFF_MS = 30 * 60_000;
 
@@ -87,6 +88,16 @@ export const inWindow = (schedule: WakeSchedule | null, now: number) =>
 /** The window on now, or else the next one to open. */
 export const currentOrNextWindow = (schedule: WakeSchedule | null, now: number) =>
   schedule?.windows.filter((w) => w.end > now).sort((a, b) => a.start - b.start)[0] ?? null;
+
+/**
+ * Whether the cron should skip its ping because Render's edge refused one recently. Never during a
+ * match window: one ping per 10 minutes is already the least traffic there is, and a skipped ping
+ * lets the backend fall asleep (15 idle minutes) with a match on, so its scraper misses full time
+ * and the result goes unscored until the catch-up windows find it (Services/MatchWindows.cs).
+ */
+export function cronHoldsOff(blockedUntil: string | null, schedule: WakeSchedule | null, now: number): boolean {
+  return inEdgeBackoff(blockedUntil, now) && !inWindow(schedule, now);
+}
 
 /**
  * Whether the cron should wake (or keep awake) the backend now: during a window, or when the

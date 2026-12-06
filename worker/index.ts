@@ -11,6 +11,7 @@ import {
   WAKE_SCHEDULE_KEY,
   WAKE_WINDOWS_PATH,
   blockedAtEdge,
+  cronHoldsOff,
   currentOrNextWindow,
   edgeBlockedResponse,
   effectiveRetryCount,
@@ -128,10 +129,12 @@ async function onCron(env: Env): Promise<void> {
     } catch (err) {
       console.error("edge-backoff: read failed", err);
     }
-    if (inEdgeBackoff(blockedUntil, Date.now())) {
+    if (cronHoldsOff(blockedUntil, await readSchedule(env), Date.now())) {
       console.log(`keep-alive: Render's edge refused recently, not pinging until ${new Date(Number(blockedUntil)).toISOString()}`);
       return;
     }
+    if (inEdgeBackoff(blockedUntil, Date.now()))
+      console.log("keep-alive: Render's edge refused recently, but a match window is open: pinging anyway");
   }
 
   if (config.mode === "matchwindows") {

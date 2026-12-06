@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import {
   blockedAtEdge,
+  cronHoldsOff,
   currentOrNextWindow,
   effectiveRetryCount,
   MIN_WAKE_RETRIES,
@@ -28,6 +29,23 @@ describe("edge back-off", () => {
     expect(inEdgeBackoff(null, now)).toBe(false);
     expect(inEdgeBackoff("", now)).toBe(false);
     expect(inEdgeBackoff("soon", now)).toBe(false);
+  });
+
+  it("keeps pinging through a refusal while a match window is open", () => {
+    const blocked = String(now + EDGE_BACKOFF_MS);
+    const window = { start: now - 60 * 60_000, end: now + 10 * 60_000 };
+    const schedule: WakeSchedule = { fetchedAt: now, windows: [window] };
+    expect(cronHoldsOff(blocked, schedule, now)).toBe(false);
+    // The window closes before the back-off ends: the rest of it holds.
+    expect(cronHoldsOff(blocked, schedule, window.end)).toBe(true);
+  });
+
+  it("holds off outside match windows, or with no schedule", () => {
+    const blocked = String(now + EDGE_BACKOFF_MS);
+    const later: WakeSchedule = { fetchedAt: now, windows: [{ start: now + 2 * 60 * 60_000, end: now + 3 * 60 * 60_000 }] };
+    expect(cronHoldsOff(blocked, later, now)).toBe(true);
+    expect(cronHoldsOff(blocked, null, now)).toBe(true);
+    expect(cronHoldsOff(null, later, now)).toBe(false);
   });
 });
 
