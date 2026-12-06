@@ -4,6 +4,7 @@ export type FixtureDisplayState =
   | "upcoming"
   | "awaiting_kickoff"
   | "live"
+  | "result_pending"
   | "full_time"
   | "postponed"
   | "cancelled";
@@ -43,12 +44,14 @@ export function fixtureDisplay(f: FixtureDto, now: Date): FixtureDisplay {
     case "postponed":
     case "cancelled":
       return calledOff(f, f.status);
-    case "live":
-      return {
-        state: "live",
-        score: f.liveScore ?? f.finalScore,
-        label: f.liveMinute != null ? `Live ${f.liveMinute}'` : "Live",
-      };
+    case "live": {
+      const score = f.liveScore ?? f.finalScore;
+      // In play with no score from any source: the match was reported finished without its score
+      // and the backend is still looking for it (FixtureSync keeps such a match open). A real
+      // in-play reading always has a score (0–0 at kick-off), so this isn't shown as live.
+      if (!score) return { state: "result_pending", score: null, label: "Result pending" };
+      return { state: "live", score, label: f.liveMinute != null ? `Live ${f.liveMinute}'` : "Live" };
+    }
     case "ended": {
       const score = f.finalScore ?? f.liveScore;
       return { state: "full_time", score, label: score ? "FT" : "FT · result pending" };

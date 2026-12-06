@@ -55,7 +55,7 @@ const ScraperSourceCard = ({ settings, canEdit, competition, title = "Live score
   const queryClient = useQueryClient();
   const saved = competition ? competitionSource(competition) : savedSource(settings);
   const available = competition?.availableSources ?? settings.availableSources;
-  // Which sites add weeks is the same whatever the competition (FotMob, Flashscore, ...).
+  // Which sites add weeks is the same whatever the competition (Flashscore, 365Scores, ...).
   const roundSources = settings.roundSources ?? [];
   // Keeps two cards' radio buttons and checkboxes apart.
   const idPrefix = competition ? `${competition.id}-` : "";

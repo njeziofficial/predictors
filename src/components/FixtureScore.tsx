@@ -6,6 +6,7 @@ const BOX: Record<FixtureDisplayState, string> = {
   upcoming: "bg-secondary text-muted-foreground",
   awaiting_kickoff: "bg-secondary text-muted-foreground",
   live: "bg-success/20 text-success",
+  result_pending: "bg-secondary text-muted-foreground",
   full_time: "bg-secondary",
   postponed: "border border-destructive/30 bg-destructive/10 text-destructive",
   cancelled: "border border-destructive/30 bg-destructive/10 text-destructive",
@@ -14,6 +15,7 @@ const BOX: Record<FixtureDisplayState, string> = {
 const CAPTION: Partial<Record<FixtureDisplayState, string>> = {
   awaiting_kickoff: "text-muted-foreground",
   live: "text-success font-semibold",
+  result_pending: "text-muted-foreground font-semibold",
   full_time: "text-muted-foreground font-semibold",
   postponed: "text-destructive font-semibold",
   cancelled: "text-destructive font-semibold",

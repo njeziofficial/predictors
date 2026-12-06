@@ -43,6 +43,12 @@ describe("fixtureDisplay", () => {
     expect(d).toEqual({ state: "postponed", score: { home: 1, away: 0 }, label: "Postponed mid-match" });
   });
 
+  it("doesn't show a match as live when no source has given its score", () => {
+    const d = fixtureDisplay(fixture({ status: "live" }), NOW);
+    expect(d).toEqual({ state: "result_pending", score: null, label: "Result pending" });
+    expect(fixtureStatusText(fixture({ status: "live" }), NOW)).toBe("Result pending");
+  });
+
   it("shows the live score and minute", () => {
     const d = fixtureDisplay(fixture({ status: "live", liveScore: { home: 1, away: 0 }, liveMinute: 67 }), NOW);
     expect(d).toEqual({ state: "live", score: { home: 1, away: 0 }, label: "Live 67'" });

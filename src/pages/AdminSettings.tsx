@@ -33,7 +33,7 @@ import IdleTimeoutCard from "@/components/IdleTimeoutCard";
 import { useApp } from "@/context/AppContext";
 import { usePermissions } from "@/lib/permissions";
 
-// The scraper's Puppeteer sources are hard-coded to La Liga's pages (Flashscore, FotMob and
+// The scraper's Puppeteer sources are hard-coded to La Liga's pages (Flashscore, 365Scores and
 // the rest) — this only labels the weeks it creates, so it's constrained to the one value
 // that actually matches what gets scraped rather than free text that could drift out of sync.
 const COMPETITIONS = ["La Liga"];
